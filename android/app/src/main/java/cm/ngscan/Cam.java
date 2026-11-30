@@ -112,7 +112,9 @@ public final class Cam {
                         Size best = choose(map.getOutputSizes(ImageFormat.YUV_420_888), 640);
                         if (best == null) best = choose(map.getOutputSizes(ImageFormat.JPEG), 640);
                         if (best != null) analysisSize = best;
-                        Size preview = choose(map.getOutputSizes(SurfaceTexture.class), 1280);
+                        // même ratio que l'analyse : indispensable pour que les contours
+                        // dessinés par-dessus l'aperçu tombent sur les objets
+                        Size preview = chooseSameAspect(map.getOutputSizes(SurfaceTexture.class), analysisSize);
                         if (preview != null) {
                             previewSize = preview;
                             if (texture.getSurfaceTexture() != null) {
@@ -137,6 +139,25 @@ public final class Cam {
         } catch (Exception e) {
             android.util.Log.w("NGSCAN", "caméra: " + e.getMessage());
         }
+    }
+
+    /** Taille d'aperçu de même ratio que l'image d'analyse (sinon contours décalés). */
+    private static Size chooseSameAspect(Size[] sizes, Size ref) {
+        if (sizes == null || sizes.length == 0) return null;
+        double target = ref.getWidth() / (double) ref.getHeight();
+        Size best = null;
+        double bestScore = Double.MAX_VALUE;
+        for (Size s : sizes) {
+            long px = (long) s.getWidth() * s.getHeight();
+            if (px > 2_500_000) continue;
+            double ar = s.getWidth() / (double) s.getHeight();
+            double score = Math.abs(Math.log(ar / target)) * 10 + Math.abs(Math.log(px / 900_000.0)) * 0.05;
+            if (score < bestScore) {
+                bestScore = score;
+                best = s;
+            }
+        }
+        return best != null ? best : choose(sizes, 1280);
     }
 
     private static Size choose(Size[] sizes, int max) {

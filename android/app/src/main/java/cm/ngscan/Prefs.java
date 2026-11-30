@@ -62,9 +62,13 @@ public final class Prefs {
         // conservé pour compatibilité : la valeur est déjà persistée par save()
     }
 
-    /** 0 = automatique, 90 / 180 / 270 = rotation manuelle pour les téléphones récalcitrants. */
+    /**
+     * Orientation appliquée aux photos/aperçus :
+     *   0   = automatique (rotation capteur et écran, recommandé)
+     *   90 / 180 / 270 = forcée, si l'aperçu est couché sur un modèle récalcitrant.
+     */
     public static int getRotation(Context c) {
-        return sp(c).getInt("rotation", 90);
+        return sp(c).getInt("rotation", 0);
     }
 
     public static void setRotation(Context c, int deg) {

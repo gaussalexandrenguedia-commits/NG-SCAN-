@@ -58,7 +58,7 @@ public class PhotoActivity extends Activity {
         super.onCreate(b);
         db = new Db(this);
         params = Prefs.load(this);
-        rotation = Prefs.getRotation(this);
+        rotation = Prefs.getRotation(this); // 0 = auto, sinon valeur forcée
         setContentView(build());
     }
 
@@ -87,7 +87,12 @@ public class PhotoActivity extends Activity {
         root.setOrientation(LinearLayout.VERTICAL);
         root.setBackgroundColor(Theme.BG);
 
-        root.addView(Ui.topBar(this, "Comptage photo", "Galerie", v -> pickGallery()));
+        LinearLayout topBar = Ui.topBar(this, "Comptage photo", "Galerie", v -> pickGallery());
+        topBar.setOnLongClickListener(v -> {
+            chooseOrientation();
+            return true;
+        });
+        root.addView(topBar);
 
         stage = new FrameLayout(this);
         LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f);
@@ -95,6 +100,7 @@ public class PhotoActivity extends Activity {
         stage.setBackgroundColor(android.graphics.Color.BLACK);
         image = new ImageView(this);
         image.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        image.setVisibility(View.GONE); // l'aperçu caméra est affiché par défaut
         stage.addView(image, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         preview = new android.view.TextureView(this);
         preview.setVisibility(View.GONE);
@@ -178,6 +184,21 @@ public class PhotoActivity extends Activity {
         return root;
     }
 
+    /** Réglage d'orientation : auto (recommandé) ou forcé, si l'image apparaît couchée. */
+    private void chooseOrientation() {
+        final String[] labels = {"Automatique (recommandé)", "Forcer 90°", "Forcer 180°", "Forcer 270°"};
+        final int[] values = {0, 90, 180, 270};
+        new android.app.AlertDialog.Builder(this)
+                .setTitle("Orientation de la caméra")
+                .setItems(labels, (d, which) -> {
+                    Prefs.setRotation(this, values[which]);
+                    rotation = values[which];
+                    Ui.toast(this, "Orientation : " + labels[which]);
+                    startOver();
+                })
+                .show();
+    }
+
     /** Repart sur l'aperçu caméra (conserve les réglages, efface la photo et les corrections). */
     private void startOver() {
         currentBitmap = null;
@@ -213,6 +234,8 @@ public class PhotoActivity extends Activity {
     }
 
     private void captureFromCamera() {
+        // rotation d'affichage à appliquer AVANT de libérer l'aperçu
+        final int screenRot = rotation == 0 && cam != null ? cam.displayRotation() : rotation;
         // libère l'aperçu : un seul client caméra à la fois
         if (cam != null) {
             cam.close();
@@ -221,7 +244,7 @@ public class PhotoActivity extends Activity {
         progress.setVisibility(View.VISIBLE);
         hintText.setText("Mise au point…");
         final CamSupport cs = new CamSupport(this);
-        cs.capture(cam != null ? cam.displayRotation() : 90, (path, bmp, rot) -> {
+        cs.capture(screenRot, (path, bmp, rot) -> {
             cs.close();
             progress.setVisibility(View.GONE);
             if (path == null) {

@@ -40,9 +40,6 @@ public class MainActivity extends Activity {
     private void requestPerms() {
         List<String> need = new ArrayList<>();
         if (checkSelfPermission(Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) need.add(Manifest.permission.CAMERA);
-        if (Build.VERSION.SDK_INT <= 28 &&
-                checkSelfPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED)
-            need.add(Manifest.permission.WRITE_EXTERNAL_STORAGE);
         if (checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED)
             need.add(Manifest.permission.ACCESS_FINE_LOCATION);
         if (!need.isEmpty()) requestPermissions(need.toArray(new String[0]), REQ_PERMS);

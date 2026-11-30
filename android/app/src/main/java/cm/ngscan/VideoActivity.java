@@ -13,7 +13,6 @@ import android.view.ViewGroup;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.TextView;
-import android.widget.ToggleButton;
 
 import java.io.File;
 import java.io.FileOutputStream;
@@ -42,7 +41,7 @@ public class VideoActivity extends Activity implements Cam.FrameListener {
     private TexturedCounter overlay;
 
     private TextView liveText, lineText, confText, reasonText;
-    private ToggleButton bgToggle;
+    private android.widget.Button bgToggle;
     private final List<Result> window = new ArrayList<>();
     private long lastAnalyze;
     private long fpsWindowStart;
@@ -106,15 +105,9 @@ public class VideoActivity extends Activity implements Cam.FrameListener {
         bottom.setPadding(Theme.dp(this, 12), Theme.dp(this, 8), Theme.dp(this, 12), Theme.dp(this, 14));
         LinearLayout row = new LinearLayout(this);
         row.setGravity(Gravity.CENTER_VERTICAL);
-        bgToggle = new ToggleButton(this);
-        bgToggle.setTextOn("Fond à réapprendre");
-        bgToggle.setTextOff("Réapprendre le fond");
-        bgToggle.setChecked(false);
-        bgToggle.setTextColor(Color.WHITE);
+        bgToggle = Theme.button(this, "↻ Réapprendre le fond", Theme.CARD2);
         bgToggle.setTextSize(12);
-        bgToggle.setOnCheckedChangeListener((v, checked) -> {
-            if (checked) resetBackground();
-        });
+        bgToggle.setOnClickListener(v -> resetBackground());
         row.addView(bgToggle);
         TextView stop = Theme.text(this, "■ Arrêter & enregistrer", 13, Theme.ORANGE, true);
         stop.setPadding(Theme.dp(this, 14), Theme.dp(this, 6), Theme.dp(this, 6), Theme.dp(this, 6));
@@ -136,7 +129,6 @@ public class VideoActivity extends Activity implements Cam.FrameListener {
     }
 
     private void warmUpBackground() {
-        if (bgToggle.isChecked()) bgToggle.setChecked(false);
         reasonText.setText("Apprentissage du fond… gardez le cadre vide d'objets mobiles.");
     }
 
