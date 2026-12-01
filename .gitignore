@@ -1,0 +1,10 @@
+# Sorties de build locales
+android/build/
+tools/android-toolchain/*.jar
+tools/android-toolchain/aapt2
+tools/jdk/
+*.idsig
+
+# Validation (images générées, reproductibles via le script)
+tools/validation/output/*.png
+tools/validation/output/*.txt

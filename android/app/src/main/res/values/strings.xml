@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">NG SCAN</string>
+    <string name="app_tagline">Comptage local par caméra</string>
+</resources>
